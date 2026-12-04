@@ -21,6 +21,7 @@ export function getFooterColumns(): { title: string; links: FooterLink[] }[] {
       title: "Ministère",
       links: [
         { label: "Mission", href: "/mission" },
+        { label: "Ma profession de foi", href: "/profession-de-foi" },
         { label: "Invitation", href: "/invitation" },
         { label: "Partenariat", href: "/partenariat" },
         { label: "Connaître Jésus", href: "/connaitre-jesus" },

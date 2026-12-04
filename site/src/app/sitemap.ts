@@ -10,6 +10,7 @@ const STATIC_ROUTES = [
   "",
   "/de-serge",
   "/mission",
+  "/profession-de-foi",
   "/livres",
   "/videos",
   "/podcast",

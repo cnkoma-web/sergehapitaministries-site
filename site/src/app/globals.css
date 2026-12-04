@@ -5230,3 +5230,82 @@ button.v2-jc-audio-icon:focus-visible{outline:2px solid #b995ff;outline-offset:3
     min-height:42px;
   }
 }
+
+/* ===== V2 — MA PROFESSION DE FOI ===== */
+.v2-faith-page{
+  color:var(--v2-ink);
+  background:var(--v2-paper);
+  font-family:var(--v2-sans);
+  line-height:1.6;
+  -webkit-font-smoothing:auto;
+}
+.v2-faith-hero{
+  position:relative;
+  isolation:isolate;
+  display:flex;
+  min-height:470px;
+  align-items:center;
+  overflow:hidden;
+  color:#fff;
+  background:
+    radial-gradient(circle at 78% 36%,rgba(139,61,244,.72),transparent 25%),
+    linear-gradient(125deg,#17142d 0%,#2820a2 56%,#6d31f2 100%);
+}
+.v2-faith-orbit{
+  position:absolute;
+  z-index:-1;
+  border:1px solid rgba(255,255,255,.15);
+  border-radius:50%;
+}
+.v2-faith-orbit.one{
+  top:-320px;
+  right:-215px;
+  width:600px;
+  height:600px;
+  box-shadow:
+    0 0 0 95px rgba(255,255,255,.025),
+    0 0 0 190px rgba(255,255,255,.018);
+}
+.v2-faith-orbit.two{
+  right:28%;
+  bottom:-245px;
+  width:320px;
+  height:320px;
+}
+.v2-faith-hero-inner{padding-block:96px;}
+.v2-faith-hero h1{
+  max-width:900px;
+  margin:0;
+  color:#fff;
+  font-family:var(--v2-serif);
+  font-size:clamp(54px,7vw,86px);
+  font-weight:500;
+  line-height:1.02;
+  letter-spacing:-.046em;
+}
+.v2-faith-document{
+  padding-block:118px 128px;
+  background:#fff;
+}
+.v2-faith-reading{
+  width:min(var(--content-col),calc(100% - 48px));
+  margin-inline:auto;
+}
+.v2-faith-reading>p{
+  margin:0;
+  color:var(--v2-muted);
+  font-family:var(--v2-serif);
+  font-size:20px;
+  line-height:1.82;
+}
+.v2-faith-reading>p+p{margin-top:30px;}
+.v2-faith-reading>.v2-faith-conclusion{
+  margin-top:54px;
+  padding:34px 38px;
+  border:1px solid rgba(79,37,216,.18);
+  color:var(--v2-ink-soft);
+  background:var(--v2-violet-pale);
+  font-size:clamp(23px,2.4vw,31px);
+  font-style:italic;
+  line-height:1.52;
+}

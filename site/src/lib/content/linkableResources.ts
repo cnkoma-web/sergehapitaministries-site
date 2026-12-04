@@ -6,6 +6,7 @@ export type LinkGroup = { groupLabel: string; options: LinkOption[] };
 const STATIC_PAGES: LinkOption[] = [
   { label: "Accueil", href: "/" },
   { label: "De Serge", href: "/de-serge" },
+  { label: "Ma profession de foi", href: "/profession-de-foi" },
   { label: "Livres (catalogue)", href: "/livres" },
   { label: "Boutique", href: "/boutique" },
   { label: "Publications (hub)", href: "/publications" },
