@@ -38,3 +38,4 @@ begin
     values (a_propos_id, 'Ma profession de foi', '/profession-de-foi', mission_position + 1);
   end if;
 end $$;
+
