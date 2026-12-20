@@ -21,11 +21,12 @@ test('La Vie Supérieure rejoint le même lot avec son format, son slug et ses m
   'Rubrique : La Vie Supérieure','Publication prévue : 7 décembre 2026','Code CMS : vs',
   'Slug : apprends-a-voir-a-linterieur-de-toi','Texte alternatif : Un architecte contemple une maquette.',
   'Mots-clés SEO (3) : vision, méditation, foi.'
- ]),'Publication-vs-2026-12-07');
+ ]),'Publication-lvs-2026-12-07');
  assert.equal(vs.type,'vs');assert.equal(vs.article_date,'2026-12-07');assert.equal(vs.title,'Apprends à voir à l’intérieur de toi');
  assert.equal(vs.excerpt,'Chapeau validé.');assert.equal(vs.body,'<p>Premier paragraphe.</p>\n<p>Deuxième paragraphe.</p>');
  assert.equal(vs.author_name,'Serge Hapita');assert.equal(vs.preferred_slug,'apprends-a-voir-a-linterieur-de-toi');
  assert.deepEqual(vs.seo_keywords,['vision','méditation','foi']);assert.equal(vs.cover_alt,'Un architecte contemple une maquette.');
+ assert.throws(()=>readReadyPublication(makeDoc(['Titre','Chapeau','Texte']),'Publication-vs-2026-12-07'),/Nom de publication attendu/);
 });
 test('publication à 23 h Paris dès le 28 octobre, été et hiver',()=>{
 assert.equal(readyWindow(new Date('2026-10-27T22:00:00Z')).due,false);
