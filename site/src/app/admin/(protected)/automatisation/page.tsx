@@ -7,7 +7,7 @@ import { editorialAction } from "./actions";
 import type { EditorialJob } from "@/lib/editorial/types";
 export const dynamic = "force-dynamic";
 const labels: Record<string,string> = { collected:"Sources collectées",writing:"Rédaction en cours",review:"À relire",blocked:"Corrections nécessaires",approved:"Validé",publishing:"Publication en cours",published:"Publié",failed:"Préparation interrompue" };
-const rubrics = {rm:"Rosée Matinale",jc:"Je Confesse",qdlb:"Que dit la Bible ?"};
+const rubrics: Record<EditorialJob["type"],string> = {rm:"Rosée Matinale",jc:"Je Confesse",qdlb:"Que dit la Bible ?",vs:"La Vie Supérieure"};
 export default async function EditorialPage({ searchParams }: { searchParams: Promise<{message?:string}> }) {
   const db = await createClient();
   const query = await searchParams;
