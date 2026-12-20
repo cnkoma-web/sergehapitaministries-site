@@ -3,8 +3,9 @@ import type {EditorialDraft} from './types';
 const key=(s:string)=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim();
 const html=(p:{html:string}[])=>p.map(r=>'<p>'+r.html+'</p>').join('\n');
 export function readReadyPublication(doc:any,name:string):EditorialDraft{
- const file=/^Publication-(jc|rm|qdlb|vs)-(\d{4}-\d{2}-\d{2})$/.exec(name);if(!file)throw Error('Nom de publication attendu : Publication-[code]-[AAAA-MM-JJ].');
- const rows=docParagraphs(doc),type=file[1] as 'jc'|'rm'|'qdlb'|'vs';
+ const file=/^Publication-(jc|rm|qdlb|lvs)-(\d{4}-\d{2}-\d{2})$/.exec(name);if(!file)throw Error('Nom de publication attendu : Publication-[code]-[AAAA-MM-JJ].');
+ const editorialCode=file[1] as 'jc'|'rm'|'qdlb'|'lvs',type=editorialCode==='lvs'?'vs':editorialCode;
+ const rows=docParagraphs(doc);
  const boundary=rows.findIndex(r=>key(r.text)===(type==='vs'?'metadonnees':'preparation editoriale'));
  const main=boundary<0?rows:rows.slice(0,boundary),meta=boundary<0?[]:rows.slice(boundary+1);
  if(main.length<3)throw Error('Document final incomplet.');

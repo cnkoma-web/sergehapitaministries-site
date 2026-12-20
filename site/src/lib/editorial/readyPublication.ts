@@ -17,7 +17,7 @@ export async function publishReadyDrive(db:SupabaseClient,date:string,dryRun=fal
  const token=await googleReadToken(),started=new Date().toISOString();
  const list=async(parent:string)=>{const files:any[]=[];let page='';do{const q=new URLSearchParams({q:"'"+parent+"' in parents and trashed = false",fields:'files(id,name,mimeType,size,description),nextPageToken',pageSize:'100'});if(page)q.set('pageToken',page);const r=await googleJson('https://www.googleapis.com/drive/v3/files?'+q,token);files.push(...(r.files??[]));page=r.nextPageToken??'';}while(page);return files;};
  const candidates:{file:any;siblings:any[]}[]=[];
- const walk=async(parent:string,depth:number)=>{const siblings=await list(parent);for(const f of siblings){if(f.mimeType==='application/vnd.google-apps.folder'&&depth<3){if(/^\d{4}-\d{2}-\d{2}$/.test(f.name)&&f.name!==date)continue;await walk(f.id,depth+1);}else if(f.mimeType==='application/vnd.google-apps.document'&&new RegExp('^Publication-(jc|rm|qdlb|vs)-'+date+'$').test(f.name))candidates.push({file:f,siblings});}};
+ const walk=async(parent:string,depth:number)=>{const siblings=await list(parent);for(const f of siblings){if(f.mimeType==='application/vnd.google-apps.folder'&&depth<3){if(/^\d{4}-\d{2}-\d{2}$/.test(f.name)&&f.name!==date)continue;await walk(f.id,depth+1);}else if(f.mimeType==='application/vnd.google-apps.document'&&new RegExp('^Publication-(jc|rm|qdlb|lvs)-'+date+'$').test(f.name))candidates.push({file:f,siblings});}};
  await walk(ROOT,0);
  const outcomes:any[]=[];
  for(const {file,siblings}of candidates){let lease:string|null=null,job:EditorialJob|null=null;
