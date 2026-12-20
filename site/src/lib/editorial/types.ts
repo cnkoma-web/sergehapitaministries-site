@@ -8,11 +8,12 @@ export type EditorialDraft = PublicationDraft & {
   image_height?: number;
   image_drive_file_id?: string;
   image_source_hash?: string;
+  preferred_slug?: string;
 };
 export type EditorialJob = {
   id: string;
   article_date: string;
-  type: "rm" | "jc" | "qdlb";
+  type: "rm" | "jc" | "qdlb" | "vs";
   source: string;
   source_hash: string;
   draft: EditorialDraft | null;

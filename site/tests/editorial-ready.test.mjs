@@ -14,6 +14,19 @@ test('Rosée et Je Confesse gardent leurs champs dédiés',()=>{
 const rm=readReadyPublication(makeDoc(['Titre','Une phrase. Deux phrases.','Corps final.']),'Publication-rm-2026-10-29');assert.equal(rm.verse_text,'Une phrase. Deux phrases.');assert.equal(rm.body,'<p>Corps final.</p>');
 const jc=readReadyPublication(makeDoc(['Titre','« Verset » — Jean 3:16','Je confesse le texte préparé.']),'Publication-jc-2026-10-29');assert.equal(jc.verse_reference,'Jean 3:16');assert.equal(jc.author_name,null);
 });
+test('La Vie Supérieure rejoint le même lot avec son format, son slug et ses métadonnées',()=>{
+ const vs=readReadyPublication(makeDoc([
+  'Apprends à voir à l’intérieur de toi','Chapeau','Chapeau validé.','Développement',
+  'Premier paragraphe.','Deuxième paragraphe.','Métadonnées','Auteur : Serge Hapita',
+  'Rubrique : La Vie Supérieure','Publication prévue : 7 décembre 2026','Code CMS : vs',
+  'Slug : apprends-a-voir-a-linterieur-de-toi','Texte alternatif : Un architecte contemple une maquette.',
+  'Mots-clés SEO (3) : vision, méditation, foi.'
+ ]),'Publication-vs-2026-12-07');
+ assert.equal(vs.type,'vs');assert.equal(vs.article_date,'2026-12-07');assert.equal(vs.title,'Apprends à voir à l’intérieur de toi');
+ assert.equal(vs.excerpt,'Chapeau validé.');assert.equal(vs.body,'<p>Premier paragraphe.</p>\n<p>Deuxième paragraphe.</p>');
+ assert.equal(vs.author_name,'Serge Hapita');assert.equal(vs.preferred_slug,'apprends-a-voir-a-linterieur-de-toi');
+ assert.deepEqual(vs.seo_keywords,['vision','méditation','foi']);assert.equal(vs.cover_alt,'Un architecte contemple une maquette.');
+});
 test('publication à 23 h Paris dès le 28 octobre, été et hiver',()=>{
 assert.equal(readyWindow(new Date('2026-10-27T22:00:00Z')).due,false);
 assert.equal(readyWindow(new Date('2026-10-28T21:00:00Z')).due,false);

@@ -22,11 +22,13 @@ export async function publishThroughCms(db: SupabaseClient, job: EditorialJob) {
   if ((rows?.length ?? 0) > 1) throw new Error("Plusieurs articles correspondent à cette date et cette rubrique.");
   let existing = rows?.[0];
   if (job.article_id && existing?.id !== job.article_id) throw new Error("L'identité de l'article a changé.");
+  if (existing && draft.preferred_slug && existing.slug !== draft.preferred_slug) throw new Error("Le slug validé ne correspond pas à l'article existant.");
   const previousSlug = existing?.slug;
   const form = new FormData();
   for (const key of ["title", "article_date", "type", "body", "verse_text", "verse_reference", "excerpt", "prayer", "cover_url", "cover_alt", "author_name"] as const) form.set(key, String(draft[key] ?? ""));
   form.set("seo_keywords", draft.seo_keywords.join(", "));
   form.set("status", "published");
+  if (draft.preferred_slug) form.set("slug", draft.preferred_slug);
   form.set("access", existing?.access ?? "free");
   form.set("podcast_episode_id", existing?.podcast_episode_id ?? "");
   form.set("toc_keywords", (existing?.toc_keywords ?? []).join("\n"));
@@ -36,7 +38,7 @@ export async function publishThroughCms(db: SupabaseClient, job: EditorialJob) {
     form.append("further_verse_text", verse.text);
   }
   await withPublicationClient(db, async () => {
-    if (!existing && job.type === "qdlb") {
+    if (!existing && (job.type === "qdlb" || job.type === "vs")) {
       const destination = await invoke(createArticle, form);
       const id = destination?.match(/\/admin\/publications\/([0-9a-f-]{36})/)?.[1];
       if (!id) throw new Error("Le CMS n'a pas confirmé la création du brouillon.");
@@ -60,6 +62,7 @@ export async function publishThroughCms(db: SupabaseClient, job: EditorialJob) {
   const article = result.data;
   if (article.status !== "published" || article.body !== draft.body || article.title !== draft.title || article.reading_time_minutes !== computeReadingTime(draft.body) || article.cover_url !== draft.cover_url || article.cover_alt !== draft.cover_alt || JSON.stringify(article.seo_keywords) !== JSON.stringify(draft.seo_keywords)) throw new Error("La relecture CMS ne correspond pas à la publication attendue.");
   if (existing && (article.id !== existing.id || (previousSlug && article.slug !== previousSlug))) throw new Error("Identifiant ou URL modifié.");
+  if (draft.preferred_slug && article.slug !== draft.preferred_slug) throw new Error("Le CMS n'a pas conservé le slug validé.");
   return { id: article.id, path: job.type === "rm" ? "/rosee-matinale/" + job.article_date : job.type === "jc" ? "/publications/je-confesse-et-declare/" + job.article_date : "/publications/" + article.slug };
 }
 
