@@ -17,7 +17,7 @@ export async function publishReadyDrive(db:SupabaseClient,date:string,dryRun=fal
  const token=await googleReadToken(),started=new Date().toISOString();
  const list=async(parent:string)=>{const files:any[]=[];let page='';do{const q=new URLSearchParams({q:"'"+parent+"' in parents and trashed = false",fields:'files(id,name,mimeType,size,description),nextPageToken',pageSize:'100'});if(page)q.set('pageToken',page);const r=await googleJson('https://www.googleapis.com/drive/v3/files?'+q,token);files.push(...(r.files??[]));page=r.nextPageToken??'';}while(page);return files;};
  const candidates:{file:any;siblings:any[]}[]=[];
- const walk=async(parent:string,depth:number)=>{const siblings=await list(parent);for(const f of siblings){if(f.mimeType==='application/vnd.google-apps.folder'&&depth<3){if(/^\d{4}-\d{2}-\d{2}$/.test(f.name)&&f.name!==date)continue;await walk(f.id,depth+1);}else if(f.mimeType==='application/vnd.google-apps.document'&&new RegExp('^Publication-(jc|rm|qdlb)-'+date+'$').test(f.name))candidates.push({file:f,siblings});}};
+ const walk=async(parent:string,depth:number)=>{const siblings=await list(parent);for(const f of siblings){if(f.mimeType==='application/vnd.google-apps.folder'&&depth<3){if(/^\d{4}-\d{2}-\d{2}$/.test(f.name)&&f.name!==date)continue;await walk(f.id,depth+1);}else if(f.mimeType==='application/vnd.google-apps.document'&&new RegExp('^Publication-(jc|rm|qdlb|vs)-'+date+'$').test(f.name))candidates.push({file:f,siblings});}};
  await walk(ROOT,0);
  const outcomes:any[]=[];
  for(const {file,siblings}of candidates){let lease:string|null=null,job:EditorialJob|null=null;
@@ -67,7 +67,7 @@ export async function publishReadyDrive(db:SupabaseClient,date:string,dryRun=fal
   if(fingerprint(readReadyPublication(reread,file.name))!==fingerprint(readReadyPublication(doc,file.name)))throw Error('Le document final a changé pendant sa récupération.');
   const article=await publishThroughCms(db,{...job,draft});const url='https://sergehapitaministries.org'+article.path;
   const hash=fingerprint({source_hash:contentHash,draft});const saved=await db.from('editorial_jobs').update({source:'Contenu final Drive : '+file.id,source_hash:contentHash,source_revision:String(doc.revisionId??''),draft,draft_hash:hash,approved_hash:hash,approved_by:actor,approved_at:started,article_id:article.id,public_url:url,status:'published',last_error:null,lease_token:null,lease_until:null,updated_at:new Date().toISOString()}).eq('id',job.id).eq('lease_token',lease);if(saved.error)throw saved.error;
-  for(const p of [article.path,'/','/publications','/rosee-matinale','/publications/que-dit-la-bible','/publications/je-confesse-et-declare','/sitemap.xml'])revalidatePath(p);
+  for(const p of [article.path,'/','/publications','/rosee-matinale','/publications/que-dit-la-bible','/publications/la-vie-superieure','/publications/je-confesse-et-declare','/sitemap.xml'])revalidatePath(p);
   outcomes.push({document:file.name,type:draft.type,status:imageWarning?'texte publié ; image à compléter':'publié fidèlement avec son image',warning:imageWarning,url});
  }catch(e){const error=e instanceof Error?e.message:String(e);if(job&&lease)await db.from('editorial_jobs').update({status:job.status,last_error:error,lease_token:null,lease_until:null}).eq('id',job.id).eq('lease_token',lease);outcomes.push({document:file.name,status:'erreur',error});}
  }

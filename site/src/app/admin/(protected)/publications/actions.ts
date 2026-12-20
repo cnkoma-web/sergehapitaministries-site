@@ -50,13 +50,14 @@ export async function createArticle(formData: FormData) {
   const title = String(formData.get("title") ?? "Nouvel article").trim() || "Nouvel article";
   const type = String(formData.get("type") ?? "qdlb");
   if (!["qdlb", "vs", "rm"].includes(type)) return;
+  const requestedSlug = slugify(String(formData.get("slug") ?? ""));
 
   const { data, error } = await supabase
     .from("articles")
     .insert({
       type,
       title,
-      slug: slugify(title) + "-" + Math.random().toString(36).slice(2, 7),
+      slug: requestedSlug || slugify(title) + "-" + Math.random().toString(36).slice(2, 7),
       article_date: String(formData.get("article_date") ?? "") || new Date().toISOString().slice(0, 10),
       status: "draft",
     })

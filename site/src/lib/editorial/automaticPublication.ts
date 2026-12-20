@@ -12,7 +12,7 @@ export async function automaticPublication(db:SupabaseClient,date:string,dryRun=
   const clock=editorialClock();
   if(!dryRun&&date!==clock.today)throw Error("La publication attend la date prévue à Paris.");
   const started=new Date().toISOString();
-  const read=async()=>{const r=await db.from("editorial_jobs").select("*").eq("article_date",date).order("type");if(r.error)throw r.error;return r.data as EditorialJob[];};
+  const read=async()=>{const r=await db.from("editorial_jobs").select("*").eq("article_date",date).order("type");if(r.error)throw r.error;return (r.data as EditorialJob[]).filter(job=>job.type!=="vs");};
   let jobs=await read();
   if(!dryRun&&jobs.length!==3){await collectSources(db,date);jobs=await read();}
   if(jobs.length!==3||new Set(jobs.map(j=>j.type)).size!==3)throw Error("Les trois rubriques quotidiennes sont attendues.");

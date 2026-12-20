@@ -3,14 +3,27 @@ import type {EditorialDraft} from './types';
 const key=(s:string)=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim();
 const html=(p:{html:string}[])=>p.map(r=>'<p>'+r.html+'</p>').join('\n');
 export function readReadyPublication(doc:any,name:string):EditorialDraft{
- const file=/^Publication-(jc|rm|qdlb)-(\d{4}-\d{2}-\d{2})$/.exec(name);if(!file)throw Error('Nom de publication attendu : Publication-[code]-[AAAA-MM-JJ].');
- const rows=docParagraphs(doc),boundary=rows.findIndex(r=>key(r.text)==='preparation editoriale');
+ const file=/^Publication-(jc|rm|qdlb|vs)-(\d{4}-\d{2}-\d{2})$/.exec(name);if(!file)throw Error('Nom de publication attendu : Publication-[code]-[AAAA-MM-JJ].');
+ const rows=docParagraphs(doc),type=file[1] as 'jc'|'rm'|'qdlb'|'vs';
+ const boundary=rows.findIndex(r=>key(r.text)===(type==='vs'?'metadonnees':'preparation editoriale'));
  const main=boundary<0?rows:rows.slice(0,boundary),meta=boundary<0?[]:rows.slice(boundary+1);
  if(main.length<3)throw Error('Document final incomplet.');
- const type=file[1] as 'jc'|'rm'|'qdlb';
- const draft:EditorialDraft={type,article_date:file[2],title:main[0].text,body:'',verse_text:null,verse_reference:null,excerpt:null,prayer:null,further_verses:[],author_name:type==='qdlb'?'Serge Hapita':null,seo_keywords:[],cover_alt:null,image_prompt:'Image finale fournie dans Publiées.'};
- const keywords=meta.find(r=>/^Mots-clés\s*:/i.test(r.text));if(keywords)draft.seo_keywords=keywords.text.replace(/^[^:]+:\s*/,'').split(/,\s*/).filter(Boolean);
+ const draft:EditorialDraft={type,article_date:file[2],title:main[0].text,body:'',verse_text:null,verse_reference:null,excerpt:null,prayer:null,further_verses:[],author_name:type==='qdlb'||type==='vs'?'Serge Hapita':null,seo_keywords:[],cover_alt:null,image_prompt:'Image finale fournie dans Publiées.'};
+ const keywords=meta.find(r=>/^Mots-clés(?:\s+SEO(?:\s*\(\d+\))?)?\s*:/i.test(r.text));if(keywords)draft.seo_keywords=keywords.text.replace(/^[^:]+:\s*/,'').replace(/\.\s*$/,'').split(/,\s*/).filter(Boolean);
  const alt=meta.find(r=>/^Texte alternatif\s*:/i.test(r.text));if(alt)draft.cover_alt=alt.text.replace(/^[^:]+:\s*/,'');
+ if(type==='vs'){
+  if(boundary<0)throw Error('Métadonnées La Vie Supérieure absentes.');
+  const chapeau=main.findIndex(r=>key(r.text)==='chapeau'),development=main.findIndex(r=>key(r.text)==='developpement');
+  if(chapeau!==1||development<=chapeau+1||development>=main.length-1)throw Error('Structure La Vie Supérieure invalide.');
+  draft.excerpt=main[chapeau+1].text;draft.body=html(main.slice(development+1));
+  const author=meta.find(r=>/^Auteur\s*:/i.test(r.text))?.text.replace(/^[^:]+:\s*/,'').trim();
+  const code=meta.find(r=>/^Code CMS\s*:/i.test(r.text))?.text.replace(/^[^:]+:\s*/,'').trim();
+  const slug=meta.find(r=>/^Slug\s*:/i.test(r.text))?.text.replace(/^[^:]+:\s*/,'').trim();
+  if(author!=='Serge Hapita')throw Error('Auteur La Vie Supérieure invalide.');
+  if(code!=='vs')throw Error('Code CMS La Vie Supérieure invalide.');
+  if(!slug||!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug))throw Error('Slug La Vie Supérieure invalide.');
+  draft.preferred_slug=slug;return draft;
+ }
  const opening=(text:string)=>{const m=/^«\s*([\s\S]+?)\s*»\s*[—–-]\s*(.+)$/.exec(text);if(!m)throw Error('Verset d’ouverture et référence non reconnus.');draft.verse_text=m[1];draft.verse_reference=m[2];};
  if(type==='rm'){draft.verse_text=main[1].text;draft.body=html(main.slice(2));return draft;}
  const openingAt=(start:number)=>{
